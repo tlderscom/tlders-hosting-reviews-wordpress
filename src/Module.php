@@ -1,6 +1,7 @@
 <?php
 namespace TLDers\HostingReviews;
 
+use TLDers\Core\Features;
 use TLDers\Core\Fields;
 use TLDers\Core\Format;
 use TLDers\Core\Module as Base;
@@ -20,7 +21,7 @@ final class Module extends Base {
 	}
 
 	public function version(): string {
-		return '0.1.0';
+		return '0.2.0';
 	}
 
 	public function description(): string {
@@ -33,6 +34,24 @@ final class Module extends Base {
 
 	protected function menu_title(): string {
 		return __( 'Reviews', 'tlders-hosting-reviews' );
+	}
+
+	public function free_features(): array {
+		return array(
+			__( 'Criteria scorecard with pros, cons, verdict and "best for"', 'tlders-hosting-reviews' ),
+			__( 'Review structured data (schema.org)', 'tlders-hosting-reviews' ),
+			__( 'Visitor star ratings on provider pages', 'tlders-hosting-reviews' ),
+			__( 'Ranked best-hosts table', 'tlders-hosting-reviews' ),
+		);
+	}
+
+	public function pro_features(): array {
+		return array(
+			'reviews.criteria' => array( 'label' => __( 'Visitor ratings per criterion', 'tlders-hosting-reviews' ), 'description' => __( 'Visitors rate each criterion; their averages show next to your scores.', 'tlders-hosting-reviews' ) ),
+			'reviews.log' => array( 'label' => __( 'Review update log', 'tlders-hosting-reviews' ), 'description' => __( 'A dated "Updated on …" log on the scorecard, with price changes added automatically.', 'tlders-hosting-reviews' ) ),
+			'reviews.faq' => array( 'label' => __( 'Review FAQ', 'tlders-hosting-reviews' ), 'description' => __( 'Questions and answers under each review, with FAQ structured data.', 'tlders-hosting-reviews' ) ),
+			'reviews.authors' => array( 'label' => __( 'Several reviewers', 'tlders-hosting-reviews' ), 'description' => __( 'Credit one or more reviewers, with author boxes and Person structured data.', 'tlders-hosting-reviews' ) ),
+		);
 	}
 
 	public function settings_fields(): array {
@@ -107,6 +126,8 @@ final class Module extends Base {
 			echo '</td></tr>';
 		}
 		echo '</tbody></table>';
+		/** Extra review fields (TLDers Pro adds the FAQ, update log and reviewers here). */
+		do_action( 'tlders_review_meta_box', $post );
 	}
 
 	public function save( int $post_id, WP_Post $post ): void {
@@ -127,6 +148,7 @@ final class Module extends Base {
 			'' === $v ? delete_post_meta( $post_id, Review::PREFIX . $key ) : update_post_meta( $post_id, Review::PREFIX . $key, $v );
 		}
 		$this->sync_rating( $post_id );
+		do_action( 'tlders_review_saved', $post_id, $in );
 	}
 
 	/** Overall score (0–10) -> provider rating (0–5). */
@@ -160,9 +182,9 @@ final class Module extends Base {
 
 		if ( $review['scores'] ) {
 			$html .= '<dl class="tlders-review__bars">';
-			foreach ( $review['scores'] as $s ) {
+			foreach ( $review['scores'] as $key => $s ) {
 				$pct   = (int) round( $s['score'] * 10 );
-				$html .= '<div class="tlders-review__bar"><dt>' . esc_html( $s['label'] ) . '</dt><dd><span class="tlders-review__track"><span style="width:' . $pct . '%"></span></span> <b>' . esc_html( number_format_i18n( $s['score'], 1 ) ) . '</b></dd></div>';
+				$html .= '<div class="tlders-review__bar"><dt>' . esc_html( $s['label'] ) . '</dt><dd><span class="tlders-review__track"><span style="width:' . $pct . '%"></span></span> <b>' . esc_html( number_format_i18n( $s['score'], 1 ) ) . '</b>' . apply_filters( 'tlders_review_bar_extra', '', $key, $provider, $review ) . '</dd></div>';
 			}
 			$html .= '</dl>';
 		}
@@ -178,6 +200,8 @@ final class Module extends Base {
 		if ( $review['verdict'] ) {
 			$html .= '<div class="tlders-review__verdict"><h3>' . esc_html__( 'Verdict', 'tlders-hosting-reviews' ) . '</h3>' . wpautop( esc_html( $review['verdict'] ) ) . '</div>';
 		}
+		/** Extra scorecard sections (HTML), e.g. reviewers, FAQ and update log. */
+		$html .= (string) apply_filters( 'tlders_review_sections', '', $provider, $review );
 		$html .= '<footer class="tlders-review__foot">';
 		if ( $provider['visit_url'] ) {
 			$is_aff = '' !== (string) get_post_meta( $provider['id'], Provider::META_PREFIX . 'affiliate_url', true );
@@ -213,7 +237,7 @@ final class Module extends Base {
 		$provider = Provider::get( get_queried_object_id() );
 		$review   = $provider ? Review::get( $provider['id'], $this->criteria() ) : null;
 		if ( $review && null !== $review['overall'] ) {
-			echo '<script type="application/ld+json">' . wp_json_encode( Review::schema( $provider, $review ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . "</script>\n";
+			echo '<script type="application/ld+json">' . wp_json_encode( apply_filters( 'tlders_review_schema', Review::schema( $provider, $review ), $provider, $review ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . "</script>\n";
 		}
 	}
 
@@ -271,6 +295,7 @@ final class Module extends Base {
 			printf( '<input type="radio" id="tlders-rate-%1$d" name="tlders_rating" value="%1$d" required><label for="tlders-rate-%1$d" title="%2$s">★</label>', (int) $i, esc_attr( sprintf( _n( '%d star', '%d stars', $i, 'tlders-hosting-reviews' ), $i ) ) );
 		}
 		echo '</fieldset>';
+		do_action( 'tlders_review_rating_field' );
 	}
 
 	public function require_rating( array $data ): array {
@@ -288,6 +313,7 @@ final class Module extends Base {
 		$r       = isset( $_POST['tlders_rating'] ) ? absint( $_POST['tlders_rating'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification -- core comment form.
 		if ( $comment && Review::HOST_CPT === get_post_type( (int) $comment->comment_post_ID ) && $r >= 1 && $r <= 5 && ! $comment->comment_parent ) {
 			update_comment_meta( $comment_id, 'tlders_rating', $r );
+			do_action( 'tlders_review_rating_saved', $comment_id, (int) $comment->comment_post_ID );
 		}
 	}
 
@@ -297,5 +323,15 @@ final class Module extends Base {
 		}
 		$r = (int) get_comment_meta( (int) $comment->comment_ID, 'tlders_rating', true );
 		return $r ? '<p class="tlders-comment-rating">' . Format::stars( $r ) . '</p>' . $text : $text;
+	}
+
+	protected function render_settings_extra(): void {
+		/** TLDers Pro adds its tools for this plugin here. */
+		do_action( 'tlders_reviews_settings_extra', $this );
+		foreach ( array_keys( $this->pro_features() ) as $id ) {
+			if ( ! Features::can_use( $id ) ) {
+				echo Features::locked( $id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in locked().
+			}
+		}
 	}
 }

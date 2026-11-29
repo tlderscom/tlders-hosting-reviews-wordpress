@@ -39,7 +39,9 @@ final class Review {
 		if ( ! $used && ! $pros && ! $cons && '' === $verdict ) {
 			return null;
 		}
-		return array(
+		return apply_filters(
+			'tlders_review_data',
+			array(
 			'scores'   => $used,
 			'overall'  => self::overall( $used ),
 			'pros'     => $pros,
@@ -48,6 +50,8 @@ final class Review {
 			'best_for' => (string) get_post_meta( $provider_id, self::PREFIX . 'best_for', true ),
 			'reviewed' => (string) get_post_meta( $provider_id, self::PREFIX . 'reviewed', true ),
 			'users'    => self::user_rating( $provider_id ),
+			),
+			$provider_id
 		);
 	}
 
