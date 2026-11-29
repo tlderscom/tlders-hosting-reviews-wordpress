@@ -1,0 +1,38 @@
+/* TLDers Hosting Reviews. Uses --tlders-* variables from TLDers Core. */
+.tlders-review { border: 1px solid var(--tlders-border); border-radius: var(--tlders-radius); padding: 1.25rem; margin: 1.5rem 0; }
+.tlders-review__head { display: flex; gap: 1.25rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+.tlders-review__head > div > * { margin: 0 0 .25rem; }
+.tlders-review__title { font-size: 1.3rem; }
+.tlders-review__score { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .3rem; width: 6rem; height: 6rem; border-radius: 50%; background: var(--tlders-accent); color: var(--tlders-accent-text); text-align: center; line-height: 1; flex: none; }
+.tlders-review__num { font-size: 1.9rem; font-weight: 800; }
+.tlders-review__num small { font-size: .45em; font-weight: 600; opacity: .85; }
+.tlders-review__label { font-size: .72rem; font-weight: 600; }
+.tlders-review__bars { display: grid; gap: .45rem; margin: 0 0 1rem; }
+.tlders-review__bar { display: grid; grid-template-columns: minmax(8rem, 12rem) 1fr; gap: .75rem; align-items: center; }
+.tlders-review__bar dt { font-weight: 600; font-size: .92em; }
+.tlders-review__bar dd { margin: 0; display: flex; align-items: center; gap: .5rem; }
+.tlders-review__track { flex: 1; height: .55rem; border-radius: 999px; background: rgba(127,127,127,.18); overflow: hidden; }
+.tlders-review__track span { display: block; height: 100%; background: var(--tlders-accent); border-radius: 999px; }
+.tlders-review__pc { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.tlders-review__pc h3, .tlders-review__verdict h3 { font-size: 1rem; margin: 0 0 .4rem; }
+.tlders-review__pc ul { margin: 0; padding-left: 1.2rem; }
+.tlders-review__pros li::marker { content: "+  "; color: var(--tlders-ok); font-weight: 700; }
+.tlders-review__cons li::marker { content: "–  "; color: var(--tlders-bad); font-weight: 700; }
+.tlders-review__foot { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.tlders-review__foot .tlders-btn { text-decoration: none; }
+.tlders-review__foot small { color: var(--tlders-muted); }
+.tlders-review-rank { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.tlders-review-rank__item { display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center; padding: .75rem 1rem; border: 1px solid var(--tlders-border); border-radius: var(--tlders-radius); }
+.tlders-review-rank__score { font-size: 1.4rem; font-weight: 800; color: var(--tlders-accent); min-width: 2.5rem; }
+.tlders-review-rank__name { font-weight: 700; text-decoration: none; display: block; }
+.tlders-review-rank__best { font-size: .88em; color: var(--tlders-muted); }
+.tlders-review-rank .tlders-btn { text-decoration: none; }
+.tlders-rate { border: 0; padding: 0; margin: 0 0 1rem; display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: .1rem; }
+.tlders-rate legend { width: 100%; margin-bottom: .25rem; }
+.tlders-rate { position: relative; }
+.tlders-rate input { position: absolute; left: 0; top: 0; opacity: 0; width: 1px; height: 1px; }
+.tlders-rate label { font-size: 1.6rem; color: #d1d5db; cursor: pointer; }
+.tlders-rate input:checked ~ label, .tlders-rate label:hover, .tlders-rate label:hover ~ label { color: #d97706; }
+.tlders-rate input:focus-visible + label { outline: 2px solid var(--tlders-accent); }
+.tlders-stars { color: #d97706; }
+@media (max-width: 480px) { .tlders-review__bar { grid-template-columns: 1fr; gap: .2rem; } }
