@@ -3,7 +3,7 @@
  * Plugin Name:       TLDers Hosting Reviews
  * Plugin URI:        https://tlders.com/
  * Description:       Review scorecards for TLDers Hosting Affiliates providers: criteria scores, pros and cons, verdict, review structured data, visitor star ratings and a ranked table. Shortcodes: [tlders_review] [tlders_review_table]
- * Version:           0.2.0
+ * Version:           0.2.1
  * Requires at least: 6.5
  * Requires PHP:      8.0
  * Requires Plugins:  tlders-core, tlders-hosting-affiliates

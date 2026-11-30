@@ -2,14 +2,14 @@
 Contributors: tlders
 Tags: hosting, reviews, rating, schema, affiliate
 Requires at least: 6.5
-Tested up to: 6.9
+Tested up to: 7.1
 Requires PHP: 8.0
 Requires Plugins: tlders-core
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Review scorecards for your hosting providers: criteria scores, pros and cons, a verdict, review structured data, visitor star ratings and a ranked best-hosts table.
+Review scorecards for hosting providers: criteria scores, pros and cons, a verdict, structured data, star ratings and a ranked table.
 
 == Description ==
 
@@ -37,6 +37,9 @@ Reviews are stored as post meta on hosting providers, and visitor ratings as com
 This plugin does not connect to any external service.
 
 == Changelog ==
+
+= 0.2.1 =
+* Tested with WordPress 7.1. Code fixes found by Plugin Check.
 
 = 0.2.0 =
 * Free vs Pro: Pro feature declarations and hooks for TLDers Pro.
