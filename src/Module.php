@@ -21,7 +21,7 @@ final class Module extends Base {
 	}
 
 	public function version(): string {
-		return '0.2.1';
+		return '0.2.2';
 	}
 
 	public function description(): string {
@@ -212,7 +212,7 @@ final class Module extends Base {
 			/* translators: %s date */
 			$html .= ' <small>' . esc_html( sprintf( __( 'Reviewed %s', 'tlders-hosting-reviews' ), Format::date( $review['reviewed'] ) ) ) . '</small>';
 		}
-		return $html . '</footer></section>';
+		return self::kses( $html . '</footer></section>' );
 	}
 
 	public function single_content( string $content ): string {
@@ -226,7 +226,7 @@ final class Module extends Base {
 			return $content;
 		}
 		$this->enqueue_assets();
-		$card = '<div class="tlders-tool">' . $this->scorecard( $provider, $review ) . '</div>';
+		$card = self::kses( '<div class="tlders-tool">' . $this->scorecard( $provider, $review ) . '</div>' );
 		return 'top' === $pos ? $card . $content : $content . $card;
 	}
 
@@ -237,7 +237,9 @@ final class Module extends Base {
 		$provider = Provider::get( get_queried_object_id() );
 		$review   = $provider ? Review::get( $provider['id'], $this->criteria() ) : null;
 		if ( $review && null !== $review['overall'] ) {
-			echo '<script type="application/ld+json">' . wp_json_encode( apply_filters( 'tlders_review_schema', Review::schema( $provider, $review ), $provider, $review ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . "</script>\n";
+			echo '<script type="application/ld+json">';
+			echo wp_json_encode( apply_filters( 'tlders_review_schema', Review::schema( $provider, $review ), $provider, $review ) );
+			echo "</script>\n";
 		}
 	}
 
@@ -249,7 +251,7 @@ final class Module extends Base {
 			return '';
 		}
 		$this->enqueue_assets();
-		return '<div class="tlders-tool">' . $this->scorecard( $provider, $review ) . '</div>';
+		return self::kses( '<div class="tlders-tool">' . $this->scorecard( $provider, $review ) . '</div>' );
 	}
 
 	/** Ranked "best hosts" table by overall score. */
@@ -276,7 +278,7 @@ final class Module extends Base {
 				. ( $p['visit_url'] ? '<a class="tlders-btn" href="' . esc_url( $p['visit_url'] ) . '" target="_blank" rel="' . ( $is_aff ? 'sponsored nofollow noopener' : 'noopener' ) . '">' . esc_html__( 'Visit', 'tlders-hosting-reviews' ) . '</a>' : '' )
 				. '</li>';
 		}
-		return $html . '</ol></div>';
+		return self::kses( $html . '</ol></div>' );
 	}
 
 	/* -------------------------------------------------------- Visitor ratings */
@@ -322,7 +324,7 @@ final class Module extends Base {
 			return $text;
 		}
 		$r = (int) get_comment_meta( (int) $comment->comment_ID, 'tlders_rating', true );
-		return $r ? '<p class="tlders-comment-rating">' . Format::stars( $r ) . '</p>' . $text : $text;
+		return $r ? self::kses( '<p class="tlders-comment-rating">' . Format::stars( $r ) . '</p>' ) . $text : $text;
 	}
 
 	protected function render_settings_extra(): void {
@@ -330,7 +332,7 @@ final class Module extends Base {
 		do_action( 'tlders_reviews_settings_extra', $this );
 		foreach ( array_keys( $this->pro_features() ) as $id ) {
 			if ( ! Features::can_use( $id ) ) {
-				echo Features::locked( $id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in locked().
+				echo wp_kses( Features::locked( $id ), \TLDers\Core\Module::allowed_html() );
 			}
 		}
 	}

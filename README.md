@@ -3,7 +3,7 @@
 Review scorecards for your hosting providers in WordPress: criteria scores, pros and cons, a verdict, review structured data for search engines, visitor star ratings and a ranked "best hosts" table.
 
 **Requires:**
-- [TLDers Core](https://github.com/tlderscom/tlders-core-wordpress) **0.3.0 or newer**
+- [TLDers Core](https://github.com/tlderscom/tlders-core-wordpress) **0.4.0 or newer**
 - [TLDers Hosting Affiliates](https://github.com/tlderscom/tlders-hosting-affiliates-wordpress), whose providers are reviewed
 
 **Requirements:** WordPress 6.5+, PHP 8.0+.

@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.0
 Requires Plugins: tlders-core
-Stable tag: 0.2.1
+Stable tag: 0.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -37,6 +37,10 @@ Reviews are stored as post meta on hosting providers, and visitor ratings as com
 This plugin does not connect to any external service.
 
 == Changelog ==
+
+= 0.2.2 =
+* Filter and escape output (WordPress.org plugin review).
+* Requires TLDers Core 0.4.0.
 
 = 0.2.1 =
 * Tested with WordPress 7.1. Code fixes found by Plugin Check.
